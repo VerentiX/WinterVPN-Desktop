@@ -79,6 +79,18 @@ public partial class MainWindow
 
             this.OneWayBind(ViewModel, vm => vm.BlNewUpdate, v => v.btnNewUpdate.Visibility).DisposeWith(disposables);
 
+            // Simple mobile-style dashboard
+            this.OneWayBind(ViewModel, vm => vm.ProfilesViewModel.SubItems, v => v.cmbSimpleSubscriptions.ItemsSource).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.ProfilesViewModel.SelectedSub, v => v.cmbSimpleSubscriptions.SelectedItem).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.ProfilesViewModel.ProfileItems, v => v.cmbSimpleProfiles.ItemsSource).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.ProfilesViewModel.SelectedProfile, v => v.cmbSimpleProfiles.SelectedItem).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.StatusBarViewModel.EnableTun, v => v.togSimpleTun.IsChecked).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.StatusBarViewModel.RunningServerDisplay, v => v.txtSimpleRunningServer.Text).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.ProfilesViewModel.SetDefaultServerCmd, v => v.btnSimpleConnect).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.AddServerViaClipboardCmd, v => v.btnSimpleImport).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.SubGroupUpdateCmd, v => v.btnSimpleUpdate).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.OptionSettingCmd, v => v.btnSimpleSettings).DisposeWith(disposables);
+
             _layoutBindingsDisposable.DisposeWith(disposables);
 
             this.WhenAnyValue(v => v.ViewModel.MainGirdOrientation)
