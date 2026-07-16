@@ -142,6 +142,9 @@ public static class ConfigHandler
             config.SpeedTestItem.UdpTestTarget = Global.UdpTestTargets.First();
         }
 
+        config.PriorityFailoverItem ??= new();
+        config.PriorityFailoverItem = config.PriorityFailoverItem.CopyValidated();
+
         config.Mux4RayItem ??= new()
         {
             Concurrency = 8,

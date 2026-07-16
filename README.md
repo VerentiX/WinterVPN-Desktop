@@ -1,78 +1,112 @@
-# v2rayN
+<p align="center">
+  <img src="assets/zimavpn.png" width="150" alt="ЗимаVPN">
+</p>
 
-### A GUI client for Windows, Linux and macOS. Support [Xray](https://github.com/XTLS/Xray-core) and [sing-box](https://github.com/SagerNet/sing-box) and [others](https://github.com/2dust/v2rayN/wiki/List-of-supported-cores)
+<h1 align="center">ЗимаVPN Desktop</h1>
 
-[![CodeFactor](https://www.codefactor.io/repository/github/2dust/v2rayn/badge)](https://www.codefactor.io/repository/github/2dust/v2rayn)
-[![Release](https://img.shields.io/github/v/release/2dust/v2rayN?logo=github&label=Release)](https://github.com/2dust/v2rayN/releases)
-[![Downloads](https://img.shields.io/github/downloads/2dust/v2rayN/latest/total?logo=github&label=Downloads)](https://github.com/2dust/v2rayN/releases)
-[![Telegram](https://img.shields.io/badge/Telegram-Chat-26A5E4?logo=telegram)](https://t.me/v2rayn)
- 
-[![Windows](https://img.shields.io/badge/Windows-supported-0078D6?logo=windows)](https://github.com/2dust/v2rayN) 
-[![Linux](https://img.shields.io/badge/Linux-supported-FCC624?logo=linux&logoColor=000)](https://github.com/2dust/v2rayN) 
-[![macOS](https://img.shields.io/badge/macOS-supported-000000?logo=apple)](https://github.com/2dust/v2rayN) 
-[![GPG Signed](https://img.shields.io/badge/GPG-signed-4B32C3?logo=gnuprivacyguard)](https://github.com/2dust/v2rayN)
+<p align="center">
+  Windows-клиент Xray с умным выбором маршрутов P0/P5/P10.
+</p>
 
+<p align="center">
+  <a href="https://github.com/VerentiX/WinterVPN-Desktop/releases"><img src="https://img.shields.io/github/v/release/VerentiX/WinterVPN-Desktop?label=release" alt="Release"></a>
+  <img src="https://img.shields.io/badge/.NET-10.0-512BD4" alt=".NET 10">
+  <img src="https://img.shields.io/badge/platform-Windows-0078D6" alt="Windows">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-blue" alt="GPLv3"></a>
+</p>
 
----
+> Проект находится на раннем этапе переноса Android-версии WinterVPN. Основа интерфейса и запуска ядра взята из v2rayN, а логика приоритетного failover перенесена из ЗимаVPN для Android.
 
-## Download / 下载
+## Возможности
 
-Download the latest release here:
+- Xray Core, системный прокси и TUN-режим;
+- импорт обычных подключений, подписок и пользовательских JSON-конфигураций;
+- приоритеты маршрутов `P0`, `P5`, `P10` и далее;
+- выбор минимального пинга среди маршрутов одного приоритета;
+- проверка только активного маршрута в обычном режиме;
+- параллельная проверка запасных маршрутов после отказа;
+- сохранение выбранного маршрута при перезапуске ядра;
+- автоматический возврат на восстановившийся маршрут более высокого приоритета;
+- отдельные настраиваемые интервалы проверки, таймаута и возврата;
+- endpoint проверки берётся из `burstObservatory.pingConfig.destination` пользовательского JSON.
 
-在这里下载最新版本：
-
-[https://github.com/2dust/v2rayN/releases](https://github.com/2dust/v2rayN/releases)
-
-
-> [!TIP]
-> v2rayN is the desktop version. For the mobile version, please visit the v2rayNG \
-> v2rayN 是电脑版，手机版请访问 v2rayNG
->
-> https://github.com/2dust/v2rayNG
-
----
-
-## Documentation / 使用文档
-
-Read the Wiki for usage guides and configuration details.
-
-请阅读 Wiki 获取使用说明和配置教程。
-
-[https://github.com/2dust/v2rayN/wiki](https://github.com/2dust/v2rayN/wiki)
-
----
-
-## Supported Platforms / 支持平台
-
-| Platform / 平台 | x64 | x86 | arm64 | riscv64 | loong64 |
-| --- | --- | --- | --- | --- | --- |
-| Windows | ✅ | ✅ | ✅ | - | - |
-| Linux | ✅ | - | ✅ | ✅ | ✅ |
-| macOS | ✅ | - | ✅ | - | - |
-
----
-
-## GPG Verification / GPG 签名校验
-
-Release files are signed with GPG to verify authenticity and integrity, helping prevent mirror, ISP, or CDN hijacking.
-
-发布文件已使用 GPG 签名，可用于校验文件真实性与完整性，预防镜像站、运营商或 CDN 劫持。
-
-### Fingerprint / 公钥指纹
+## Логика выбора
 
 ```text
-7694 5E9F 3E9A 168F 8070 F195 805D 661C
-134D FAF6 8903 C199 463C 31E5 AE90 3AE0
+P0 доступен? ── да ──> выбрать минимальный пинг внутри P0
+      │
+      нет
+      ▼
+P5 доступен? ── да ──> выбрать минимальный пинг внутри P5
+      │
+      нет
+      ▼
+P10 и следующие приоритеты
 ```
 
----
+После выбора проверяется только активный маршрут. При его отказе остальные кандидаты проверяются параллельно, поэтому клиент не ждёт отдельный полный таймаут для каждого маршрута.
 
-## Community / 社区
+Значения по умолчанию:
 
-Telegram Group / Telegram 群组：
+- проверка активного маршрута — 5 секунд;
+- таймаут одной проверки — 4 секунды;
+- первая проверка восстановления более высокого приоритета — 5 минут;
+- максимальный интервал восстановления — 10 минут.
 
-[https://t.me/v2rayN](https://t.me/v2rayN)
+Эти значения доступны в настройках интерфейса и сохраняются в конфигурации приложения.
 
-Telegram Channel / Telegram 频道：
+## Совместимый JSON
 
-[https://t.me/github_2dust](https://t.me/github_2dust)
+Умная логика включается только для Xray-конфигураций, содержащих:
+
+- `burstObservatory`;
+- правило для inbound `auto-proxy-in`;
+- цепочку balancer’ов;
+- outbound-теги формата `route-p0000-*`, `route-p0005-*` и так далее.
+
+Пример endpoint проверки:
+
+```json
+{
+  "burstObservatory": {
+    "subjectSelector": ["route-"],
+    "pingConfig": {
+      "destination": "https://www.gstatic.com/generate_204",
+      "interval": "20s"
+    }
+  }
+}
+```
+
+Исходный пользовательский JSON не перезаписывается. На время запуска ЗимаVPN создаёт runtime-конфигурацию с отдельным локальным HTTP-входом для каждого маршрута.
+
+## Сборка
+
+Требования:
+
+- Windows 10/11;
+- .NET 10 SDK;
+- Visual Studio 2022/2026 с поддержкой .NET Desktop либо командная строка.
+
+```powershell
+cd v2rayN
+dotnet restore v2rayN.slnx
+dotnet build v2rayN.slnx -c Release
+```
+
+Основные проекты:
+
+- `ServiceLib` — конфигурация, запуск ядер и smart priority failover;
+- `v2rayN` — Windows WPF-интерфейс;
+- `v2rayN.Desktop` — Avalonia-интерфейс;
+- `ServiceLib.Tests` — unit-тесты логики конфигурации.
+
+## Обновление Xray Core
+
+Версия Xray поставляется отдельно от интерфейса и управляется менеджером ядер. Обновление приложения и обновление Xray — независимые операции. Перед выпуском новой версии необходимо проверить пользовательский JSON, TUN, системный прокси и переход между приоритетами.
+
+## Происхождение и лицензия
+
+ЗимаVPN Desktop основан на [2dust/v2rayN](https://github.com/2dust/v2rayN) и использует [XTLS/Xray-core](https://github.com/XTLS/Xray-core). Исходные лицензии и уведомления зависимостей сохранены.
+
+Проект распространяется по лицензии [GNU GPLv3](LICENSE).

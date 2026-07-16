@@ -755,6 +755,30 @@
                             Margin="{StaticResource Margin4}"
                             IsEditable="True" />
 
+                        <Border
+                            Grid.Row="21"
+                            Grid.ColumnSpan="3"
+                            Margin="{StaticResource Margin4}"
+                            Padding="8"
+                            BorderBrush="Gray"
+                            BorderThickness="1"
+                            CornerRadius="6">
+                            <StackPanel Spacing="6">
+                                <TextBlock FontWeight="SemiBold" Text="ЗимаVPN — умное переключение P0/P5/P10" />
+                                <WrapPanel VerticalAlignment="Center">
+                                    <ToggleSwitch x:Name="togPriorityFailoverEnabled" Margin="0,0,16,0" Content="Включено" />
+                                    <TextBlock Margin="0,6,6,0" Text="Проверка активного (сек.)" />
+                                    <TextBox x:Name="txtPriorityActiveProbeInterval" Width="60" Margin="0,0,16,0" />
+                                    <TextBlock Margin="0,6,6,0" Text="Таймаут (сек.)" />
+                                    <TextBox x:Name="txtPriorityProbeTimeout" Width="60" Margin="0,0,16,0" />
+                                    <TextBlock Margin="0,6,6,0" Text="Возврат P0 через (сек.)" />
+                                    <TextBox x:Name="txtPriorityRecoveryInitial" Width="70" Margin="0,0,16,0" />
+                                    <TextBlock Margin="0,6,6,0" Text="Максимум (сек.)" />
+                                    <TextBox x:Name="txtPriorityRecoveryMax" Width="70" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
                         <TextBlock
                             Grid.Row="22"
                             Grid.Column="0"

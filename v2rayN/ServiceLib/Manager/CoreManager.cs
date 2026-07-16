@@ -14,6 +14,9 @@ public class CoreManager
 
     private ProcessService? _processService;
     private ProcessService? _processPreService;
+    private readonly SemaphoreSlim _loadLock = new(1, 1);
+    private CoreConfigContext? _lastMainContext;
+    private CoreConfigContext? _lastPreContext;
     private bool _linuxSudo = false;
     private Func<bool, string, Task>? _updateFunc;
     private const string _tag = "CoreHandler";
@@ -64,17 +67,37 @@ public class CoreManager
     /// <param name="preContext">Optional pre-socks context passed to <see cref="CoreStartPreService"/>.</param>
     public async Task LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext)
     {
+        await _loadLock.WaitAsync();
+        try
+        {
+            await LoadCoreInternal(mainContext, preContext);
+        }
+        finally
+        {
+            _loadLock.Release();
+        }
+    }
+
+    private async Task LoadCoreInternal(CoreConfigContext? mainContext, CoreConfigContext? preContext)
+    {
         if (mainContext == null)
         {
             await UpdateFunc(false, ResUI.CheckServerSettings);
             return;
         }
 
+        _lastMainContext = mainContext;
+        _lastPreContext = preContext;
+
         var node = mainContext.Node;
         var fileName = Utils.GetBinConfigPath(Global.CoreConfigFileName);
-        var result = await CoreConfigHandler.GenerateClientConfig(mainContext, fileName);
+        var result = await CoreConfigHandler.GenerateClientConfig(
+            mainContext,
+            fileName,
+            enablePriorityFailover: true);
         if (result.Success != true)
         {
+            PriorityFailoverManager.Instance.RollbackPendingSwitch();
             await UpdateFunc(true, result.Msg);
             return;
         }
@@ -82,7 +105,7 @@ public class CoreManager
         await UpdateFunc(false, $"{node.GetSummary()}");
         await UpdateFunc(false, $"{Utils.GetRuntimeInfo()}");
         await UpdateFunc(false, string.Format(ResUI.StartService, DateTime.Now.ToString("yyyy/MM/dd HH:mm:ss")));
-        await CoreStop();
+        await CoreStop(preservePriorityState: true);
         await Task.Delay(100);
 
         if (Utils.IsWindows() && _config.TunModeItem.EnableTun)
@@ -92,6 +115,11 @@ public class CoreManager
         }
 
         await CoreStart(mainContext);
+        if (_processService is null)
+        {
+            PriorityFailoverManager.Instance.RollbackPendingSwitch();
+            return;
+        }
         await WaitForProxyPort(preContext);
         await CoreStartPreService(preContext);
 
@@ -99,6 +127,8 @@ public class CoreManager
 
         if (_processService != null)
         {
+            PriorityFailoverManager.Instance.CommitPendingSwitch();
+            PriorityFailoverManager.Instance.StartMonitor(ReloadPriorityRoute);
             await UpdateFunc(true, $"{node.GetSummary()}");
         }
     }
@@ -144,8 +174,9 @@ public class CoreManager
         return await RunProcess(coreInfo, fileName, true, false);
     }
 
-    public async Task CoreStop()
+    public async Task CoreStop(bool preservePriorityState = false)
     {
+        PriorityFailoverManager.Instance.StopMonitor(clearState: !preservePriorityState);
         try
         {
             if (_linuxSudo)
@@ -175,6 +206,18 @@ public class CoreManager
     }
 
     #region Private
+
+    private async Task ReloadPriorityRoute()
+    {
+        var mainContext = _lastMainContext;
+        if (mainContext is null)
+        {
+            return;
+        }
+
+        await UpdateFunc(false, $"Smart priority route: {PriorityFailoverManager.Instance.CurrentRoute}");
+        await LoadCore(mainContext, _lastPreContext);
+    }
 
     private async Task CoreStart(CoreConfigContext context)
     {

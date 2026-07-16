@@ -165,6 +165,28 @@ public class SpeedTestItem
 }
 
 [Serializable]
+public class PriorityFailoverItem
+{
+    public bool Enabled { get; set; } = true;
+    public int ActiveProbeIntervalSeconds { get; set; } = 5;
+    public int ProbeTimeoutSeconds { get; set; } = 4;
+    public int RecoveryInitialIntervalSeconds { get; set; } = 300;
+    public int RecoveryMaxIntervalSeconds { get; set; } = 600;
+
+    public PriorityFailoverItem CopyValidated() => new()
+    {
+        Enabled = Enabled,
+        ActiveProbeIntervalSeconds = Math.Clamp(ActiveProbeIntervalSeconds, 1, 3600),
+        ProbeTimeoutSeconds = Math.Clamp(ProbeTimeoutSeconds, 1, 60),
+        RecoveryInitialIntervalSeconds = Math.Clamp(RecoveryInitialIntervalSeconds, 5, 86400),
+        RecoveryMaxIntervalSeconds = Math.Clamp(
+            RecoveryMaxIntervalSeconds,
+            Math.Clamp(RecoveryInitialIntervalSeconds, 5, 86400),
+            86400),
+    };
+}
+
+[Serializable]
 public class RoutingBasicItem
 {
     public string DomainStrategy { get; set; }

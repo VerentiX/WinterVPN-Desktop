@@ -114,6 +114,11 @@ public partial class OptionSettingWindow : WindowBase<OptionSettingViewModel>
             this.Bind(ViewModel, vm => vm.RoutingRulesSourceUrl, v => v.cmbRoutingRulesSourceUrl.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.IPAPIUrl, v => v.cmbIPAPIUrl.Text).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.RootCertProvider, v => v.cmbRootCertificateProvider.SelectedValue).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.PriorityFailoverEnabled, v => v.togPriorityFailoverEnabled.IsChecked).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.PriorityActiveProbeIntervalSeconds, v => v.txtPriorityActiveProbeInterval.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.PriorityProbeTimeoutSeconds, v => v.txtPriorityProbeTimeout.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.PriorityRecoveryInitialIntervalSeconds, v => v.txtPriorityRecoveryInitial.Text).DisposeWith(disposables);
+            this.Bind(ViewModel, vm => vm.PriorityRecoveryMaxIntervalSeconds, v => v.txtPriorityRecoveryMax.Text).DisposeWith(disposables);
 
             this.Bind(ViewModel, vm => vm.NotProxyLocalAddress, v => v.tognotProxyLocalAddress.IsChecked).DisposeWith(disposables);
             this.Bind(ViewModel, vm => vm.SystemProxyAdvancedProtocol, v => v.cmbsystemProxyAdvancedProtocol.SelectedValue).DisposeWith(disposables);

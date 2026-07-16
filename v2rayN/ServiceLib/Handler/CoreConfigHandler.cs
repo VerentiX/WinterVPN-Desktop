@@ -7,7 +7,10 @@ public static class CoreConfigHandler
 {
     private static readonly string _tag = "CoreConfigHandler";
 
-    public static async Task<RetResult> GenerateClientConfig(CoreConfigContext context, string? fileName)
+    public static async Task<RetResult> GenerateClientConfig(
+        CoreConfigContext context,
+        string? fileName,
+        bool enablePriorityFailover = false)
     {
         var config = AppManager.Instance.Config;
         var result = new RetResult();
@@ -32,6 +35,13 @@ public static class CoreConfigHandler
         if (result.Success != true)
         {
             return result;
+        }
+        if (enablePriorityFailover && result.Data is not null)
+        {
+            result.Data = PriorityFailoverManager.Instance.PrepareRuntimeConfig(
+                node.IndexId ?? node.Address ?? string.Empty,
+                result.Data.ToString() ?? string.Empty,
+                config);
         }
         if (fileName.IsNotEmpty() && result.Data != null)
         {

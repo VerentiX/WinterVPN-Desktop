@@ -75,6 +75,11 @@ public class OptionSettingViewModel : MyReactiveObject, ICloseable
     [Reactive] public string RoutingRulesSourceUrl { get; set; }
     [Reactive] public string IPAPIUrl { get; set; }
     [Reactive] public string RootCertProvider { get; set; }
+    [Reactive] public bool PriorityFailoverEnabled { get; set; }
+    [Reactive] public int PriorityActiveProbeIntervalSeconds { get; set; }
+    [Reactive] public int PriorityProbeTimeoutSeconds { get; set; }
+    [Reactive] public int PriorityRecoveryInitialIntervalSeconds { get; set; }
+    [Reactive] public int PriorityRecoveryMaxIntervalSeconds { get; set; }
 
     #endregion UI
 
@@ -214,6 +219,11 @@ public class OptionSettingViewModel : MyReactiveObject, ICloseable
         RoutingRulesSourceUrl = _config.ConstItem.RouteRulesTemplateSourceUrl;
         IPAPIUrl = _config.SpeedTestItem.IPAPIUrl;
         RootCertProvider = _config.GuiItem.RootCertProvider;
+        PriorityFailoverEnabled = _config.PriorityFailoverItem.Enabled;
+        PriorityActiveProbeIntervalSeconds = _config.PriorityFailoverItem.ActiveProbeIntervalSeconds;
+        PriorityProbeTimeoutSeconds = _config.PriorityFailoverItem.ProbeTimeoutSeconds;
+        PriorityRecoveryInitialIntervalSeconds = _config.PriorityFailoverItem.RecoveryInitialIntervalSeconds;
+        PriorityRecoveryMaxIntervalSeconds = _config.PriorityFailoverItem.RecoveryMaxIntervalSeconds;
 
         #endregion UI
 
@@ -394,6 +404,14 @@ public class OptionSettingViewModel : MyReactiveObject, ICloseable
         _config.ConstItem.RouteRulesTemplateSourceUrl = RoutingRulesSourceUrl;
         _config.SpeedTestItem.IPAPIUrl = IPAPIUrl;
         _config.GuiItem.RootCertProvider = RootCertProvider;
+        _config.PriorityFailoverItem.Enabled = PriorityFailoverEnabled;
+        _config.PriorityFailoverItem.ActiveProbeIntervalSeconds = Math.Clamp(PriorityActiveProbeIntervalSeconds, 1, 3600);
+        _config.PriorityFailoverItem.ProbeTimeoutSeconds = Math.Clamp(PriorityProbeTimeoutSeconds, 1, 60);
+        _config.PriorityFailoverItem.RecoveryInitialIntervalSeconds = Math.Clamp(PriorityRecoveryInitialIntervalSeconds, 5, 86400);
+        _config.PriorityFailoverItem.RecoveryMaxIntervalSeconds = Math.Clamp(
+            PriorityRecoveryMaxIntervalSeconds,
+            _config.PriorityFailoverItem.RecoveryInitialIntervalSeconds,
+            86400);
 
         //systemProxy
         _config.SystemProxyItem.SystemProxyExceptions = SystemProxyExceptions;
